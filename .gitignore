@@ -1,0 +1,5 @@
+node_modules/
+output/
+*.o
+*.d
+.DS_Store

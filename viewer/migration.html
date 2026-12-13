@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moving spheroid · cell migration and voltage</title>
+<!-- STYLE -->
+</head>
+<body>
+<main class="migration">
+  <header>
+    <p><a href="index.html">PhysiCell demos</a></p>
+    <h1>Follow a cell through a growing tumor</h1>
+    <p>PhysiCell migration and division, with illustrative voltage driven by local acidity.</p>
+    <div class="xr-entry">
+      <button type="button" id="motion-enter-vr" disabled>Enter VR</button>
+      <span id="motion-vr-status" role="status">Checking WebXR…</span>
+    </div>
+  </header>
+  <section class="workspace" aria-label="Moving spheroid">
+    <div class="experiment">
+      <div class="playback motion-clock">
+        <button id="motion-play" type="button">Play</button>
+        <label class="slider">Simulated tissue time <output id="motion-time-label"></output>
+          <input id="motion-time" type="range" min="0" step="1" aria-label="Simulated tissue time">
+        </label>
+        <button id="jump-division" type="button">Next division</button>
+      </div>
+      <div class="comparison">
+        <label>Color by
+          <select id="motion-field">
+            <option value="voltage">Modeled voltage</option>
+            <option value="ph">Modeled extracellular pH</option>
+          </select>
+        </label>
+        <label><input type="checkbox" id="follow"> Follow selected cell</label>
+        <label><input type="checkbox" id="trail" checked> Show path</label>
+      </div>
+      <div class="toolbar">
+        <label class="axis">Slice axis
+          <select id="motion-axis" aria-label="Slice axis"><option>X</option><option>Y</option><option selected>Z</option></select>
+        </label>
+        <label class="slider">Slice position <output id="motion-cut-label"></output>
+          <input id="motion-cut" type="range" step="1" aria-label="Slice position">
+        </label>
+        <button type="button" id="motion-whole">Show whole</button>
+        <button type="button" id="motion-center">Center slice</button>
+      </div>
+      <div class="view">
+        <canvas id="motion-canvas" aria-label="Moving 3D spheroid. Click any visible cell to track it."></canvas>
+        <p class="view-error" id="motion-error" hidden>WebGL is unavailable. You can still explore the tracked cell and its lineage.</p>
+      </div>
+      <div class="legend">
+        <div class="voltage-legend"><span id="motion-field-label"></span><div class="ramp"></div>
+          <div class="ticks"><span id="motion-low"></span><span id="motion-mid"></span><span id="motion-high"></span></div>
+        </div>
+        <p id="motion-count"></p>
+      </div>
+      <ul class="motion-key motion-scene-key" aria-label="3D view legend">
+        <li><span class="motion-swatch path" aria-hidden="true"></span>Cell path</li>
+        <li><span class="motion-swatch selected" aria-hidden="true"></span>Selected cell</li>
+        <li><span class="motion-swatch daughter" aria-hidden="true"></span>New daughter</li>
+      </ul>
+    </div>
+
+    <aside class="inspector" aria-label="Cell track">
+      <div class="inspector-heading"><h2>Cell <span id="motion-cell"></span></h2><span>Simulated</span></div>
+      <div class="quick-pick">
+        <button type="button" id="example-cell">Example lineage</button>
+        <form id="find-motion"><label class="sr-only" for="motion-id">Cell ID</label>
+          <input id="motion-id" size="5" inputmode="numeric" autocomplete="off" placeholder="Cell ID">
+          <button type="submit">Find</button>
+        </form>
+      </div>
+      <p id="motion-selection-note"></p>
+      <dl class="u251-cell-details motion-details">
+        <dt>Modeled voltage</dt><dd id="motion-voltage"></dd>
+        <dt>Modeled extracellular pH</dt><dd id="motion-ph"></dd>
+        <dt>Path traveled since first sample</dt><dd id="motion-distance"></dd>
+      </dl>
+      <div class="trace-heading"><h3>Voltage along the cell’s path</h3><span>Modeled mV</span></div>
+      <canvas id="motion-chart"></canvas>
+      <ul class="motion-key motion-chart-key" aria-label="Voltage chart legend">
+        <li><span class="motion-swatch trace" aria-hidden="true"></span>Voltage trace</li>
+        <li><span class="motion-swatch division" aria-hidden="true"></span>Division time</li>
+        <li><span class="motion-swatch cursor" aria-hidden="true"></span>Current time</li>
+        <li><span class="motion-swatch value" aria-hidden="true"></span>Voltage at current time</li>
+      </ul>
+      <section class="motion-lineage" aria-labelledby="lineage-title">
+        <h3 id="lineage-title">Recorded divisions</h3>
+        <p id="motion-parent"></p>
+        <div id="motion-children"></div>
+      </section>
+    </aside>
+  </section>
+
+  <section class="u251-evidence" aria-labelledby="motion-provenance">
+    <h2 id="motion-provenance">What this run represents</h2>
+    <p><b>Tissue simulation.</b> PhysiCell advances cell positions, volumes, and divisions in 3D.
+      The viewer interpolates between saved positions using cell IDs. Samples are 15 simulated minutes apart,
+      with a final checkpoint at the end of the run. New cells first appear at their first saved sample.
+      Daughter identities and division times are logged by the simulator.</p>
+    <p><b>Illustrative voltage.</b> Cells contribute to a diffusing acid-load field. A pH proxy from that field sets
+      each cell’s membrane-voltage equilibrium in a simple potassium/leak model. Voltage has no feedback on cell behavior.</p>
+    <p><b>Published observation.</b> Honasoge and colleagues measured extracellular pH and a relative
+      voltage-sensitive dye signal in U251 glioma spheroids. This run uses an illustrative tumor configuration
+      and has no fit to the study’s images or measurements. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4042621/">Original study</a></p>
+  </section>
+</main>
+<!-- REPLAY -->
+<!-- VIEWER -->
+<!-- LICENSE -->
+</body>
+</html>

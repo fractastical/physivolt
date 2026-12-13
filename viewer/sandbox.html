@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live cell sandbox</title>
+<!-- STYLE -->
+</head>
+<body>
+<main class="division sandbox">
+  <header>
+    <h1>Live cell sandbox</h1>
+    <p id="sandbox-layout"></p>
+    <!-- DIVISION LINK -->
+  </header>
+  <section class="workspace" aria-label="Matched live electrical simulation">
+    <div class="experiment">
+      <div class="toolbar">
+        <label>Physiology
+          <select id="sandbox-physiology"><option value="growth" hidden>24-hour growth</option><option value="moving" selected>Division close-up</option><option value="fixed">Fixed layout</option></select>
+        </label>
+        <button id="sandbox-run" type="button">Pause</button>
+        <label>Electrical model
+          <select id="sandbox-model"><option value="oscillator">Oscillator</option><option value="passive">Passive</option></select>
+        </label>
+        <label><input id="sandbox-coupled" type="checkbox" checked> Electrical coupling</label>
+        <label>Speed
+          <select id="sandbox-speed"><option value="0.25">¼×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </label>
+        <button id="sandbox-demo" type="button">Run daughter B demo</button>
+        <span id="sandbox-time" class="sandbox-time"></span>
+      </div>
+      <div class="toolbar sandbox-timeline" id="sandbox-timeline">
+        <button id="sandbox-near-division" type="button">Advance to 2 s before division</button>
+        <progress id="sandbox-progress" aria-label="Progress through the captured physiology window"></progress>
+        <span id="sandbox-stage"></span>
+      </div>
+      <div class="toolbar sandbox-scrub" id="sandbox-scrub-controls" hidden>
+        <label class="slider"><span>Growth time</span><output id="sandbox-scrub-label" for="sandbox-scrub"></output>
+          <input id="sandbox-scrub" type="range" min="0" step="1">
+        </label>
+        <span class="sandbox-scrub-stage" id="sandbox-scrub-stage"></span>
+        <button id="sandbox-cancel-seek" type="button" hidden>Cancel seek</button>
+        <p id="sandbox-seek-status" role="status"></p>
+      </div>
+      <div class="toolbar">
+        <label>Interaction
+          <select id="sandbox-tool"><option value="move">Move cells</option><option value="rotate">Rotate view</option></select>
+        </label>
+        <label>Slice axis <select id="sandbox-axis"><option>X</option><option>Y</option><option selected>Z</option></select></label>
+        <label class="slider"><span>Slice position</span><output id="sandbox-cut-label" for="sandbox-cut"></output>
+          <input id="sandbox-cut" type="range" step="0.25">
+        </label>
+        <button id="sandbox-whole" type="button">Show whole</button>
+        <button id="sandbox-slice-cell" type="button">Slice at selected cell</button>
+        <button id="sandbox-center-cell" type="button">Center on cell</button>
+        <button id="sandbox-fit" type="button" hidden>Fit spheroid</button>
+      </div>
+      <div class="view">
+        <div class="view-labels"><div><b>Edited</b></div><div><b>Control</b></div></div>
+        <canvas id="sandbox-canvas" aria-label="Live edited and control cell layouts. Drag a cell in the left pane to move it."></canvas>
+        <p id="sandbox-render-error" class="view-error" hidden>3D rendering is unavailable. Use the cell list and position fields to run the experiment.</p>
+      </div>
+      <div class="legend">
+        <div class="voltage-legend">
+          <span>Voltage above rest (mV)</span><div class="ramp"></div>
+          <div class="ticks"><span>0</span><span>1</span><span>5</span><span>32</span></div>
+        </div>
+        <p>The outline marks the selected cell. Hidden contacts are still listed in the inspector.</p>
+      </div>
+    </div>
+    <aside class="inspector">
+      <h2>Selected cell</h2>
+      <label class="sandbox-pick">Cell <select id="sandbox-cell"></select></label>
+      <p class="connection-note" id="sandbox-inheritance" hidden></p>
+      <div id="sandbox-lineage" class="sandbox-lineage" hidden>
+        <p id="sandbox-lineage-note" class="connection-note"></p>
+        <div id="sandbox-lineage-links" class="quick-pick"></div>
+      </div>
+      <fieldset class="sandbox-position">
+        <legend>Position (µm)</legend>
+        <label>X <input id="sandbox-x" type="number" step="0.25"></label>
+        <label>Y <input id="sandbox-y" type="number" step="0.25"></label>
+        <label>Z <input id="sandbox-z" type="number" step="0.25"></label>
+      </fieldset>
+      <div class="quick-pick">
+        <button id="sandbox-restore-cell" type="button">Restore cell</button>
+        <button id="sandbox-restore-layout" type="button">Reset layout and voltage</button>
+      </div>
+      <div class="sandbox-readings">
+        <div><span>Edited</span><strong id="sandbox-voltage"></strong></div>
+        <div><span>Control</span><strong id="sandbox-control-voltage"></strong></div>
+        <div><span>Difference</span><strong id="sandbox-difference"></strong></div>
+      </div>
+      <svg class="sandbox-chart" id="sandbox-chart" viewBox="0 0 360 160" role="img"
+        aria-label="Live voltage history over the last six simulated seconds">
+        <path class="grid" d="M37 18 H351 M37 55 H351 M37 92 H351 M37 129 H351"></path>
+        <text x="30" y="21" text-anchor="end">−34</text>
+        <text x="30" y="58" text-anchor="end">−49</text>
+        <text x="30" y="95" text-anchor="end">−64</text>
+        <text x="30" y="132" text-anchor="end">−79</text>
+        <text x="37" y="151">−6 s</text>
+        <text x="351" y="151" text-anchor="end">Now</text>
+        <path id="sandbox-move-marks" class="move-mark"></path>
+        <path id="sandbox-division-mark" class="division-mark"></path>
+        <path id="sandbox-control-trace" class="control"></path>
+        <path id="sandbox-cell-trace" class="selected"></path>
+      </svg>
+      <div class="connection-heading"><h3 id="sandbox-contacts"></h3></div>
+      <p id="sandbox-contact-note" class="connection-note"></p>
+      <ul class="division-neighbors" id="sandbox-neighbors"></ul>
+      <details class="sandbox-pulses" id="sandbox-pulses">
+        <summary id="sandbox-pulse-summary">Pulse arrivals</summary>
+        <p>Cells crossing −58 mV after the most recent source upstroke. Values are delays from the source in each run.</p>
+        <p id="sandbox-edited-pulses"></p>
+        <p id="sandbox-control-pulses"></p>
+      </details>
+    </aside>
+  </section>
+  <footer>
+    <div class="quick-pick sandbox-records">
+      <button id="sandbox-save" type="button">Save run</button>
+      <label id="sandbox-load-label">Open saved run <input id="sandbox-load" type="file" accept=".json,application/json"></label>
+      <span id="sandbox-record-status" role="status"></span>
+    </div>
+    <p id="sandbox-model-note"></p>
+    <p>Drag a cell in the edited pane to move it. Drag the background to rotate both views. Enter X, Y, or Z to move along a world axis.</p>
+    <details>
+      <summary>Model and geometry</summary>
+      <p>The browser integrates voltage and recovery as time advances. Contact depends on cell distance and radii. Moving a cell changes contacts and preserves electrical state. Cell positions are manually controlled, and cells can overlap.</p>
+      <p>Both runs start at the same voltage and advance on one clock. Changing models restarts both runs. Fixed layout keeps position edits when switching models. Turning coupling off applies to both runs.</p>
+      <p>Recorded motion interpolates cell centers and radii between captures and uses the captured daughter positions at the division callback. A move adds an offset to the recorded path. Both daughters inherit the parent's voltage, recovery and any path offset.</p>
+      <p>The growth view advances 15 PhysiCell minutes for each modeled electrical second. It interpolates saved positions and starts a daughter at her first saved geometry, which can follow her logged division. The two clocks are shown separately.</p>
+      <p>Saved runs contain the initial settings and the exact simulation steps for moves and coupling changes. Opening a run reapplies those events to the live solvers.</p>
+    </details>
+  </footer>
+</main>
+<!-- REPLAY -->
+<!-- VIEWER -->
+<!-- LICENSE -->
+</body>
+</html>

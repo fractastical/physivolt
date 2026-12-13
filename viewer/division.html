@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltage through a PhysiCell division</title>
+<!-- STYLE -->
+</head>
+<body>
+<main class="division">
+  <header>
+    <h1>Voltage through cell division</h1>
+    <p id="division-event"></p>
+    <p id="division-description">PhysiCell records the split and geometry. Voltage and electrical contacts are modeled.</p>
+    <!-- SANDBOX LINK -->
+  </header>
+  <section class="workspace" aria-label="Recorded division and modeled voltage">
+    <div class="experiment">
+      <div class="toolbar" id="division-comparison" hidden>
+        <label>Electrical model
+          <select id="division-model">
+            <option value="oscillator">Oscillator · coupled</option>
+            <option value="passive">Passive · coupled</option>
+            <option value="uncoupled">Oscillator · uncoupled</option>
+          </select>
+        </label>
+        <label>Time view
+          <select id="division-time-view">
+            <option value="full">Full window</option>
+            <option value="closeup">Division close-up</option>
+          </select>
+        </label>
+        <label id="division-speed-label">Playback speed
+          <select id="division-speed">
+            <option value="0.25">¼×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+      </div>
+      <div class="toolbar">
+        <button id="division-play" type="button" hidden>Play</button>
+        <button id="division-before" type="button">Before</button>
+        <button id="division-at" type="button">At division</button>
+        <button id="division-peak" type="button">After division</button>
+        <button id="division-next-pulse" type="button" hidden>Next source pulse</button>
+        <label class="slider"><span>Time from division</span><output id="division-time-label" for="division-time"></output>
+          <input id="division-time" type="range" step="0.25">
+        </label>
+      </div>
+      <div class="toolbar">
+        <label for="division-axis">Slice axis</label>
+        <select id="division-axis"><option>X</option><option>Y</option><option selected>Z</option></select>
+        <label class="slider"><span>Slice position</span><output id="division-cut-label" for="division-cut"></output>
+          <input id="division-cut" type="range" step="1">
+        </label>
+        <button id="division-whole" type="button">Show whole</button>
+        <button id="division-center" type="button">Slice at selected cell</button>
+        <label id="division-color-control" hidden>3D color
+          <select id="division-color-mode">
+            <option value="change">Change from pre-split voltage</option>
+            <option value="rest">Voltage above rest</option>
+            <option value="shared" hidden>Voltage relative to rest</option>
+          </select>
+        </label>
+      </div>
+      <div class="view">
+        <div class="view-labels"><div><b id="division-geometry"></b></div></div>
+        <canvas id="division-canvas" aria-label="3D cells around the recorded division. Drag to rotate and click a cell to inspect it."></canvas>
+        <p id="division-render-error" class="view-error" hidden>3D rendering is unavailable. You can still scrub and inspect the traces and contacts.</p>
+      </div>
+      <div class="legend">
+        <div class="voltage-legend"><span id="division-color-label">Modeled change from rest (mV)</span>
+          <div class="ramp" id="division-color-ramp"></div>
+          <div class="ticks" id="division-rest-ticks"><span>0</span><span>1</span><span>5</span><span>32</span></div>
+          <div class="ticks division-change-ticks" id="division-change-ticks" hidden><span>−4</span><span>0</span><span>+4</span></div>
+          <div class="ticks division-shared-ticks" id="division-shared-ticks" hidden><span>−8</span><span>0</span><span>+24</span></div>
+        </div>
+        <p>Yellow outline marks the selected cell. Lines show its modeled contacts.</p>
+      </div>
+    </div>
+    <aside class="inspector">
+      <h2>Voltage traces</h2>
+      <p class="division-handoff" id="division-handoff"></p>
+      <div id="division-roles" class="division-roles" aria-label="Select parent or daughter"></div>
+      <svg id="division-chart" viewBox="0 0 430 245" role="img"></svg>
+      <p class="division-delta" id="division-delta"></p>
+      <p class="division-delta" id="division-selected-change" hidden></p>
+      <p class="division-delta" id="division-passive-comparison" hidden></p>
+      <div class="connection-heading"><h3 id="division-selection"></h3></div>
+      <p id="division-neighbor-info" class="connection-note"></p>
+      <ul class="division-neighbors" id="division-neighbors"></ul>
+    </aside>
+  </section>
+  <footer>
+    <p id="division-method"></p>
+    <details>
+      <summary>Geometry and model assumptions</summary>
+      <p id="division-snapshots"></p>
+      <p id="division-parameters"></p>
+    </details>
+  </footer>
+</main>
+<!-- REPLAY -->
+<!-- VIEWER -->
+<!-- LICENSE -->
+</body>
+</html>

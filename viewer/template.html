@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhysiCell spheroid · voltage replay</title>
+<!-- STYLE -->
+</head>
+<body>
+<main>
+  <header>
+    <h1>PhysiCell spheroid</h1>
+    <p id="intro">See how the choice of electrical connections changes a simulated voltage replay on the same 3D spheroid.</p>
+    <!-- STUDY LINK -->
+    <!-- MIGRATION LINK -->
+    <!-- U251 LINK -->
+    <div class="xr-entry">
+      <button id="enter-xr" type="button" disabled>Enter VR</button>
+      <span id="xr-status" role="status">Checking WebXR…</span>
+    </div>
+  </header>
+  <section class="workspace" aria-label="Spheroid replay">
+    <div class="experiment">
+      <div id="growth-controls" class="growth-controls" hidden>
+        <button type="button" id="growth-back" aria-label="Previous growth stage">− Stage</button>
+        <label class="slider">PhysiCell growth <output id="growth-value"></output>
+          <input id="growth" type="range" min="0" max="0" step="1" aria-label="PhysiCell growth stage">
+        </label>
+        <button type="button" id="growth-next" aria-label="Next growth stage">+ Stage</button>
+      </div>
+      <div id="voltage-model-controls" class="comparison model-controls" hidden>
+        <label>Voltage model
+          <select id="voltage-model">
+            <option value="passive">Passive spread</option>
+            <option value="bistable">Bistable dynamics</option>
+          </select>
+        </label>
+        <label id="bistable-run-label" hidden>Starting condition
+          <select id="bistable-run"></select>
+        </label>
+      </div>
+      <div id="bistable-proof" class="model-evidence" hidden>
+        <p id="proof-status" role="status"></p>
+        <p id="lean-receipt-status" role="status" hidden></p>
+        <p><a id="lean-proof" target="_blank" rel="noopener noreferrer">Read the Lean theorem and its assumptions</a></p>
+      </div>
+      <div class="comparison">
+        <label>Compare full 3D with
+          <select id="comparison">
+            <option value="layer" selected>Within layers only</option>
+            <option value="matched">Same edge count, mixed depths</option>
+            <option value="off">Coupling off</option>
+          </select>
+        </label>
+        <span id="comparison-note"></span>
+      </div>
+      <div class="toolbar">
+        <label class="axis">Slice axis
+          <select id="axis" aria-label="Slice axis"><option>X</option><option>Y</option><option selected>Z</option></select>
+        </label>
+        <label class="slider">Slice position <output id="cut-value"></output>
+          <input id="cut" type="range" aria-label="Slice position" step="1">
+        </label>
+        <button type="button" id="full">Show whole</button>
+        <button type="button" id="center-slice">Center slice</button>
+      </div>
+      <div class="view" id="view">
+        <div class="view-labels" aria-hidden="true">
+          <div><span></span> <b id="left-view"></b></div><div><span></span> <b id="right-view"></b></div>
+        </div>
+        <canvas id="spheroid" aria-label="Linked 3D spheroid views. Drag to rotate, scroll to zoom, click to select a cell."></canvas>
+        <p class="view-error" id="view-error" hidden>3D rendering is unavailable. You can still select a cell by ID and inspect its trace.</p>
+      </div>
+      <div class="legend">
+        <div class="voltage-legend" aria-label="Shared simulated voltage color scale">
+          <span>Change from rest (mV)</span>
+          <div class="ramp"></div>
+          <div class="ticks"><span>0</span><span>1</span><span>5</span><span id="voltage-scale-max">32</span></div>
+        </div>
+        <p>Drag to rotate · scroll to zoom · click a cell</p>
+      </div>
+      <div class="core-response" aria-label="Core response comparison">
+        <strong>Peak mean change in the core</strong>
+        <span id="core-response"></span>
+        <p id="core-definition"></p>
+        <p id="bistable-crossings" hidden></p>
+        <div class="neighbors" id="crossing-cells" aria-label="Inspect cells that crossed threshold" hidden></div>
+      </div>
+      <details class="bistable-sweep" id="bistable-sweep" hidden>
+        <summary>Coupling and seed-size comparison</summary>
+        <p id="sweep-note"></p>
+        <div id="sweep-table"></div>
+      </details>
+      <div class="playback">
+        <button id="play" type="button">Play</button>
+        <button id="reset" type="button">Reset time</button>
+        <label class="slider">Electrical time <output id="time-value"></output>
+          <input id="time" type="range" min="0" value="0" step="1" aria-label="Electrical time">
+        </label>
+      </div>
+    </div>
+    <aside class="inspector" aria-label="Cell inspector">
+      <div class="inspector-heading">
+        <h2>Cell <span id="cell-id"></span></h2>
+        <span id="cell-location"></span>
+      </div>
+      <div class="quick-pick">
+        <button type="button" id="core">Core cell</button>
+        <button type="button" id="seed">Surface seed</button>
+        <form id="jump"><label for="jump-id" class="sr-only">PhysiCell ID</label>
+          <input id="jump-id" size="6" placeholder="Cell ID" inputmode="numeric" autocomplete="off">
+          <button type="submit">Find</button>
+        </form>
+      </div>
+      <div class="readouts">
+        <div><span id="left-trace"></span><strong id="off-value"></strong></div>
+        <div><span id="right-trace"></span><strong id="on-value"></strong></div>
+      </div>
+      <div class="trace-heading"><h3>Membrane voltage</h3><span>Simulated mV</span></div>
+      <canvas id="chart" aria-label="Selected cell's voltage trace for both replays."></canvas>
+      <p class="threshold-key" id="threshold-key" hidden>Orange dashed line marks −42 mV.</p>
+      <div class="connection-heading">
+        <h3>Electrical neighbors</h3>
+        <label><input type="checkbox" id="show-edges" checked> Show</label>
+      </div>
+      <p class="connection-note" id="connection-note"></p>
+      <div class="neighbors" id="neighbors"></div>
+      <p id="selection-status" class="sr-only" role="status"></p>
+    </aside>
+  </section>
+  <!-- STUDY -->
+  <footer>
+    <p id="summary"></p>
+    <details>
+      <summary>Data and model provenance</summary>
+      <p><span id="geometry-intro">Geometry comes from the initial snapshot of the</span>
+        <a href="https://github.com/MathCancer/PhysiCell/tree/1.14.2/sample_projects/cancer_immune">PhysiCell 1.14.2 tumor–immune sample</a>.
+        Cell size is shown as a sphere with the saved cell volume. The geometry stays fixed during each electrical replay.</p>
+      <p id="passive-solver">The <a href="https://github.com/tlcdv/bioelectrics/tree/7c061c5041c4a75b074f59d94235ff8cb7f24f50">bioelectrics</a>
+        graph solver runs a passive circuit with a uniform membrane leak and the same initial voltage field in each replay. Conductance and candidate connections are illustrative. Voltage values are model outputs.</p>
+      <p id="bistable-solver" hidden>The numerical replay uses the Lean model’s cubic voltage law with illustrative parameters, fixed nonnegative conductances and no ongoing external drive. The theorem applies to exact solutions under its hypotheses. The plotted traces are numerical samples.</p>
+      <p id="parameters"></p>
+      <p id="control-summary"></p>
+      <p id="lean-verdict-summary" hidden></p>
+      <p><button type="button" id="records">Download replay records</button></p>
+    </details>
+  </footer>
+</main>
+<!-- REPLAY -->
+<!-- LEAN RECEIPT -->
+<!-- VIEWER -->
+<!-- LICENSE -->
+</body>
+</html>

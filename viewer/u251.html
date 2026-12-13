@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>U251 glioma spheroid · potassium conductance</title>
+<!-- STYLE -->
+</head>
+<body>
+<main class="u251">
+  <header>
+    <p><a href="index.html">Back to PhysiCell growth replay</a></p>
+    <h1>U251 glioma spheroid</h1>
+    <p>Slice a synthetic spheroid to compare membrane voltage at the rim and core.</p>
+  </header>
+
+  <section class="workspace" aria-label="U251 simulation">
+    <div class="experiment">
+      <div class="comparison">
+        <label><input type="checkbox" id="block-potassium"> Turn off potassium conductance in the test view</label>
+        <label>Color by
+          <select id="field"><option value="voltage">Modeled membrane voltage</option><option value="ph">Prescribed extracellular pH</option></select>
+        </label>
+      </div>
+      <div class="toolbar">
+        <label class="axis">Slice axis
+          <select id="axis" aria-label="Slice axis"><option>X</option><option>Y</option><option selected>Z</option></select>
+        </label>
+        <label class="slider">Slice position <output id="cut-value"></output>
+          <input id="cut" type="range" aria-label="Slice position" step="1">
+        </label>
+        <button type="button" id="full">Show whole</button>
+        <button type="button" id="center-slice">Center slice</button>
+      </div>
+      <div class="view" id="view">
+        <div class="view-labels" aria-hidden="true">
+          <div><span></span> <b>Reference · K⁺ on</b></div><div><span></span> <b id="test-view"></b></div>
+        </div>
+        <canvas id="spheroid" aria-label="Two linked views of the simulated spheroid. Click a visible cell to inspect it."></canvas>
+        <p class="view-error" id="view-error" hidden>3D rendering is unavailable. Core and rim readouts remain available.</p>
+      </div>
+      <div class="legend">
+        <div class="voltage-legend">
+          <span id="field-label"></span>
+          <div class="ramp"></div>
+          <div class="ticks"><span id="field-low"></span><span id="field-high"></span></div>
+        </div>
+        <p>Drag to rotate · scroll to zoom · click a cell</p>
+      </div>
+      <div class="playback">
+        <label class="slider">Simulated time <output id="time-value"></output>
+          <input id="time" type="range" min="0" step="1" aria-label="Simulated time">
+        </label>
+      </div>
+    </div>
+
+    <aside class="inspector" aria-label="Simulated cell inspector">
+      <div class="inspector-heading"><h2>Cell <span id="cell-id"></span></h2><span>Synthetic cell</span></div>
+      <div class="quick-pick">
+        <button type="button" id="core">Core cell</button>
+        <button type="button" id="rim">Rim cell</button>
+      </div>
+      <dl class="u251-cell-details">
+        <dt>Depth from model surface</dt><dd id="depth"></dd>
+        <dt>Prescribed extracellular pH</dt><dd id="cell-ph"></dd>
+        <dt>Test potassium conductance</dt><dd id="conductance"></dd>
+      </dl>
+      <div class="readouts">
+        <div><span id="test-label"></span><strong id="test-value"></strong></div>
+        <div><span>Reference · K⁺ on</span><strong id="reference-value"></strong></div>
+      </div>
+      <p class="u251-shift">Test minus reference <strong id="delta-value"></strong></p>
+      <div class="trace-heading"><h3>Membrane voltage</h3><span>Modeled mV</span></div>
+      <canvas id="chart"></canvas>
+      <p class="sr-only" id="selection-status" role="status"></p>
+    </aside>
+  </section>
+
+  <section class="u251-evidence" aria-labelledby="observations">
+    <h2 id="observations">What was measured in the study</h2>
+    <ul>
+      <li><b>Extracellular pH.</b> Confocal dye measurements showed a more acidic core (Figure 1).</li>
+      <li><b>Membrane voltage.</b> Normalized dye fluorescence indicated a more depolarized core.
+        Under quinine exposure the rim showed a larger shift toward depolarization (Figure 6).
+        This was a relative fluorescence readout in the spheroid.</li>
+      <li><b>Proliferation.</b> Ki67 staining was stronger at the rim in separately prepared sections (Figure 2).
+        The viewer does not simulate proliferation.</li>
+    </ul>
+    <p><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4042621/">Honasoge et al. · Original study and figures</a></p>
+  </section>
+  <footer>
+    <details>
+      <summary>Simulation assumptions</summary>
+      <p>The geometry, cell IDs, radial pH profile and voltage traces are synthetic.
+        The pH profile is prescribed throughout the comparison. The membrane model balances a passive leak
+        with a potassium conductance that increases with extracellular pH. The switch removes that term
+        instantaneously. The study’s drug exposure and imaging do not establish the simulated millisecond kinetics.</p>
+      <p id="model-parameters"></p>
+    </details>
+  </footer>
+</main>
+<!-- VIEWER -->
+<!-- LICENSE -->
+</body>
+</html>
