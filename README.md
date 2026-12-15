@@ -48,13 +48,17 @@ Details of the ODE, the grammar channels, and the ensemble driver are in [addons
 
 ## Viewer
 
-`viewer/` builds an offline HTML replay (Three.js) from a PhysiVolt JSON file. See [viewer/README.md](viewer/README.md).
+`viewer/` builds an offline HTML replay (Three.js) from a PhysiVolt JSON file. See [viewer/README.md](viewer/README.md). The same replay can be opened in a headset; the Quest notes are in [viewer/QUEST-README.md](viewer/QUEST-README.md).
 
 ```sh
 cd viewer
 npm ci
 node --test
 ```
+
+![A person wearing a headset at the Bari symposium, with a spheroid of cells colored gold, teal, and navy beside them](viewer/bari-headset-voltage.gif)
+
+Photograph from the Bari Onco-Bioelectricity Symposium, 11 December 2026. The spheroid is composited on the photograph, not captured from the headset display. Gold is the seeded face, teal is the voltage front, and navy is rest.
 
 ## Parity
 
